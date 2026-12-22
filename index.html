@@ -13,11 +13,25 @@
 <body>
 <main id="app">
   <header class="hero">
-    <h1>낸 병원비,<br>돌려받을 수 있을까?</h1>
-    <p>건강보험 <strong>본인부담상한제</strong> 간이 조회<br>세 가지만 고르면 바로 나옵니다.</p>
+    <p class="eyebrow">건강보험 본인부담상한제</p>
+    <h1>낸 병원비,<br>돌려받을 수 있을까요?</h1>
+    <p class="hero-sub">작년에 낸 병원비가 많았다면, <strong>3가지만 고르고</strong> 돌려받을 돈을 바로 확인해 보세요.</p>
   </header>
 
   <noscript><p class="card">이 계산기는 자바스크립트를 켜야 작동합니다.</p></noscript>
+
+  <section class="quick" aria-label="생활 예시로 바로 보기">
+    <div class="quick-head">
+      <p class="quick-title">내 상황과 비슷한 걸 눌러 보세요</p>
+      <button type="button" class="ghost" id="reset-all">새로 입력</button>
+    </div>
+    <div class="quick-chips" role="group" aria-label="생활 예시">
+      <button type="button" data-scene="parents60" aria-pressed="false">60대 부모님 병원비</button>
+      <button type="button" data-scene="worker40" aria-pressed="false">40대 직장인 병원비</button>
+      <button type="button" data-scene="nh70" aria-pressed="false">70대 요양병원 장기입원</button>
+    </div>
+    <p class="quick-note" id="scene-note" hidden></p>
+  </section>
 
   <form id="form" autocomplete="off">
     <fieldset class="card">
@@ -51,6 +65,12 @@
       </div>
       <label class="field-label" for="paid">직접 입력</label>
       <div class="input-wrap"><input id="paid" inputmode="numeric" placeholder="예: 350" maxlength="7"><span>만원</span></div>
+      <div class="add-chips" role="group" aria-label="병원비 더하기">
+        <button type="button" data-add="10">+10만</button>
+        <button type="button" data-add="50">+50만</button>
+        <button type="button" data-add="100">+100만</button>
+        <button type="button" data-add="0" class="add-reset">초기화</button>
+      </div>
     </fieldset>
 
     <fieldset class="card">
@@ -68,10 +88,29 @@
       <p class="result-year">2025년에 낸 병원비라면</p>
       <p class="big" id="big"></p>
       <p class="conclusion" id="conclusion"></p>
+
+      <div class="gauge" aria-hidden="true">
+        <div class="gauge-track">
+          <span class="gauge-used" id="g-used"></span>
+          <span class="gauge-refund" id="g-refund"></span>
+          <span class="gauge-cap" id="g-cap"></span>
+        </div>
+        <div class="gauge-legend">
+          <span><i class="dot dot-used"></i><span id="g-used-label"></span></span>
+          <span><i class="dot dot-refund"></i><span id="g-refund-label"></span></span>
+        </div>
+      </div>
+
       <dl>
         <div><dt>내 소득분위</dt><dd id="r-group"></dd></div>
         <div><dt>내 상한액</dt><dd id="r-cap"></dd></div>
       </dl>
+
+      <div class="now">
+        <p class="now-title">그래서 지금 뭐 하면 되나요?</p>
+        <p id="action"></p>
+      </div>
+
       <p class="when"><strong>지급 시기</strong> 2026년 8월 31일부터 안내·신청을 받고 있어요. 지급동의계좌를 등록했다면 자동 입금됩니다.</p>
 
       <div class="next-year">
@@ -79,6 +118,9 @@
         <p class="mid" id="big26"></p>
         <p id="note26"></p>
       </div>
+
+      <button type="button" class="share-btn" id="copy-btn">📋 가족에게 보내기 (결과 복사)</button>
+      <p class="share-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -102,9 +144,21 @@
     <p class="phish">공단은 문자 링크로 계좌 비밀번호를 묻지 않습니다. 사기 문자를 조심하세요.</p>
   </section>
 
+  <section class="related" aria-label="함께 쓰면 좋은 건강 위젯">
+    <h2>이어서 써 보세요</h2>
+    <a class="related-card" href="https://choinkue.github.io/medical-cost-widget/widget.html" target="_blank" rel="noopener">
+      <span class="related-ico">💊</span>
+      <span class="related-text"><b>병원비 실손보험 환급 계산기</b><small>실손보험 타고 실제로 얼마 내는지</small></span>
+    </a>
+    <a class="related-card" href="https://choinkue.github.io/hira-price-widget/widget.html" target="_blank" rel="noopener">
+      <span class="related-ico">💉</span>
+      <span class="related-text"><b>내과 비급여 시세 조회</b><small>내시경·초음파·예방접종 평균 가격</small></span>
+    </a>
+  </section>
+
   <footer>
-    <p>국민건강보험공단의 공식 서비스가 아닌 <strong>간이 계산기</strong>입니다. 실제 분위와 환급액은 공단 정산 결과에 따릅니다. 병원에서 이미 상한액이 적용된 금액(사전급여)은 빼고 넣으세요. 체납 보험료가 있으면 공제될 수 있습니다.</p>
-    <p>입력한 값은 어디에도 저장·전송되지 않습니다. · 기준일 2026년 12월</p>
+    <p>국민건강보험공단의 공식 서비스가 아닌 <strong>간이 계산기</strong>입니다. 실제 분위와 환급액은 공단 정산 결과에 따릅니다. 병원에서 이미 상한액이 적용된 금액(사전급여)은 빼고 넣으세요. 체납 보험료가 있으면 공제될 수 있습니다. 기준 데이터는 공단 원문과 아직 대조하지 않았고, 2026년 보험료 구간은 2025년 기준으로 추정했습니다.</p>
+    <p>입력한 값은 이 기기 브라우저에만 저장되며 서버로 전송되지 않습니다. · 기준일 2026년 12월</p>
   </footer>
 </main>
 <script src="data.js"></script>
