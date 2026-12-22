@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>병원비 환급 간이 조회 | 건강보험 본인부담상한제</title>
+  <meta name="description" content="1년 병원비가 본인부담상한액을 넘었는지, 얼마를 돌려받는지 3가지만 넣고 바로 확인하세요.">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
+  </script>
+</head>
+<body>
+<main id="app">
+  <header class="hero">
+    <h1>낸 병원비,<br>돌려받을 수 있을까?</h1>
+    <p>건강보험 <strong>본인부담상한제</strong> 간이 조회<br>세 가지만 고르면 바로 나옵니다.</p>
+  </header>
+
+  <noscript><p class="card">이 계산기는 자바스크립트를 켜야 작동합니다.</p></noscript>
+
+  <form id="form" autocomplete="off">
+    <fieldset class="card">
+      <legend><span class="step">1</span> 내 건강보험료</legend>
+      <div class="seg" role="radiogroup" aria-label="가입자 유형">
+        <label><input type="radio" name="type" value="work" checked><span>직장가입자<small>가족(피부양자) 포함</small></span></label>
+        <label><input type="radio" name="type" value="local"><span>지역가입자<small>자영업·은퇴자 등</small></span></label>
+      </div>
+
+      <div id="by-premium">
+        <label class="field-label" for="premium">한 달 건강보험료</label>
+        <div class="input-wrap"><input id="premium" inputmode="numeric" placeholder="예: 100,000" maxlength="11"><span>원</span></div>
+        <p class="hint" id="premium-hint"></p>
+        <button type="button" class="link" data-mode="group">보험료를 몰라요 → 소득분위 고르기</button>
+      </div>
+      <div id="by-group" hidden>
+        <label class="field-label" for="group">내 소득분위</label>
+        <select id="group"></select>
+        <button type="button" class="link" data-mode="premium">← 보험료로 입력하기</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend><span class="step">2</span> 1년 동안 낸 병원비</legend>
+      <p class="hint">1월~12월에 낸 <strong>건강보험 적용(급여) 본인부담금</strong>만 더해 주세요.</p>
+      <div class="presets" role="group" aria-label="금액 바로 고르기">
+        <button type="button" data-paid="100" aria-pressed="false">100만원</button>
+        <button type="button" data-paid="300" aria-pressed="false">300만원</button>
+        <button type="button" data-paid="500" aria-pressed="false">500만원</button>
+        <button type="button" data-paid="1000" aria-pressed="false">1,000만원</button>
+      </div>
+      <label class="field-label" for="paid">직접 입력</label>
+      <div class="input-wrap"><input id="paid" inputmode="numeric" placeholder="예: 350" maxlength="7"><span>만원</span></div>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend><span class="step">3</span> 요양병원에 120일 넘게 입원했나요?</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="long" value="0" checked><span>아니요</span></label>
+        <label><input type="radio" name="long" value="1"><span>네, 120일 넘어요</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="result" aria-live="polite">
+    <p id="empty">위에서 <strong id="missing">건강보험료와 병원비</strong>를 넣으면<br>여기에 결과가 나옵니다.</p>
+    <div id="filled" hidden>
+      <p class="result-year">2025년에 낸 병원비라면</p>
+      <p class="big" id="big"></p>
+      <p class="conclusion" id="conclusion"></p>
+      <dl>
+        <div><dt>내 소득분위</dt><dd id="r-group"></dd></div>
+        <div><dt>내 상한액</dt><dd id="r-cap"></dd></div>
+      </dl>
+      <p class="when"><strong>지급 시기</strong> 2026년 8월 31일부터 안내·신청을 받고 있어요. 지급동의계좌를 등록했다면 자동 입금됩니다.</p>
+
+      <div class="next-year">
+        <p class="result-year">올해(2026년) 낸 병원비라면</p>
+        <p class="mid" id="big26"></p>
+        <p id="note26"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card warn">
+    <h2>이 병원비는 빼고 계산하세요</h2>
+    <ul class="chips">
+      <li>비급여</li><li>선별급여</li><li>전액 본인부담</li><li>임플란트</li>
+      <li>상급병실료(2·3인실)</li><li>추나요법</li><li>상급종합병원 경증 외래</li>
+    </ul>
+    <p>영수증의 <strong>‘급여 – 본인부담금’</strong> 칸을 더하면 됩니다. 총 결제금액을 넣으면 환급액이 실제보다 크게 나옵니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>환급 신청 방법</h2>
+    <ol>
+      <li>공단에서 <strong>안내문</strong>이 오는지 확인 (보통 다음 해 8월 말부터)</li>
+      <li><strong>The건강보험</strong> 앱 또는 <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단 누리집</a>에서 조회·신청</li>
+      <li>전화 <a href="tel:15771000"><strong>1577-1000</strong></a>, 우편·팩스, 지사 방문도 가능</li>
+    </ol>
+    <p><strong>3년</strong> 안에 신청하지 않으면 받을 권리가 사라질 수 있어요.</p>
+    <p class="phish">공단은 문자 링크로 계좌 비밀번호를 묻지 않습니다. 사기 문자를 조심하세요.</p>
+  </section>
+
+  <footer>
+    <p>국민건강보험공단의 공식 서비스가 아닌 <strong>간이 계산기</strong>입니다. 실제 분위와 환급액은 공단 정산 결과에 따릅니다. 병원에서 이미 상한액이 적용된 금액(사전급여)은 빼고 넣으세요. 체납 보험료가 있으면 공제될 수 있습니다.</p>
+    <p>입력한 값은 어디에도 저장·전송되지 않습니다. · 기준일 2026년 12월</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
